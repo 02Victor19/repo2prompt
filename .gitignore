@@ -1,0 +1,12 @@
+# Python bytecode and local virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS metadata and editor scratch files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~

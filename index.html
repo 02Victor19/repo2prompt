@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Repo2Prompt · 上下文工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23ff9562'/%3E%3Cpath d='m7 14 13-7 13 7-13 7z M7 20l13 7 13-7M7 26l13 7 13-7' stroke='%23231c19' stroke-width='2.7' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="icons.js"></script>
+  <script defer src="core.js"></script>
+  <script defer src="trace.js"></script>
+  <script defer src="files.js"></script>
+  <script defer src="demo.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" data-icon="layers"></span><span>Repo<span class="brand-two">2</span>Prompt</span></div>
+    <div class="top-divider"></div><span class="nav-current"><i data-icon="panels"></i>工作台</span>
+    <div class="top-actions">
+      <span class="local-status"><span class="live-dot"></span>本地运行</span>
+      <span class="action-divider"></span>
+      <button class="icon-button" id="keys" type="button" title="键盘快捷键 (?)" aria-label="键盘快捷键"><i data-icon="keyboard"></i></button>
+      <button class="icon-button" id="theme" type="button" title="切换到浅色模式" aria-label="切换到浅色模式"><i data-icon="sun"></i></button>
+      <button class="import-button" id="import" type="button"><i data-icon="folder-open"></i><span>打开文件夹</span></button>
+    </div>
+  </header>
+  <main class="main">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <div class="hero-path"><i data-icon="terminal"></i><span>Workspace</span><span class="path-slash">/</span><span id="hero-project">orbit-kit</span></div>
+        <h1 id="page-title">上下文工作台<span class="title-period">.</span></h1>
+        <p>从本地代码库中选择文件，为 AI 组装清晰、精简的 Prompt。</p>
+      </div>
+      <canvas id="hero-art" width="520" height="150" aria-hidden="true"></canvas>
+    </section>
+    <div class="workspace" id="workspace">
+      <section class="panel explorer" aria-labelledby="explorer-title">
+        <div class="panel-heading"><div class="panel-title"><i data-icon="tree"></i><h2 id="explorer-title">文件浏览器</h2></div><button class="icon-button small" id="exclusions" type="button" aria-pressed="false" title="显示排除项" aria-label="显示排除项"><i data-icon="eye-off"></i></button></div>
+        <div class="search-wrap"><i data-icon="search"></i><input id="search" type="search" placeholder="搜索文件名…" aria-label="搜索文件名" autocomplete="off" spellcheck="false"><kbd>/</kbd></div>
+        <div class="root-row"><button class="root-toggle" id="root-toggle" type="button" title="折叠项目目录" aria-label="折叠项目目录"><i data-icon="chevron-down"></i></button><input id="root-check" class="tree-check" type="checkbox" aria-label="选择整个项目"><button id="root-name" class="root-name" type="button"><i data-icon="folder-open"></i><span id="project-name">orbit-kit</span></button><span class="demo-tag" id="demo-tag">示例</span></div>
+        <div class="tree-scroll" tabindex="-1"><div id="tree" aria-label="项目文件"></div></div>
+        <button class="drop-prompt" type="button" id="drop-prompt"><i data-icon="folder-plus"></i><span>拖入或选择项目文件夹</span></button>
+      </section>
+      <div class="splitter" data-split="left" role="separator" aria-label="调整文件浏览器宽度" aria-orientation="vertical" tabindex="0"></div>
+      <section class="panel preview" aria-labelledby="preview-title">
+        <div class="panel-heading"><div class="panel-title"><i data-icon="code"></i><h2 id="preview-title">代码预览</h2></div><button class="icon-button small" id="expand" type="button" aria-label="展开预览" title="展开预览"><i data-icon="expand"></i></button></div>
+        <div class="preview-tabs" aria-label="预览视图">
+          <button class="preview-tab active" type="button" id="source-tab" aria-pressed="true"><span id="tab-icon" class="file-badge">TS</span><span id="tab-name">index.ts</span></button>
+          <button class="preview-tab" type="button" id="prompt-tab" aria-pressed="false"><i data-icon="text-file"></i>Prompt 预览</button>
+        </div>
+        <div class="breadcrumb" id="breadcrumb"></div>
+        <div class="code-view" id="code-view" tabindex="0" aria-label="带行号的代码预览"><div id="code-lines"></div></div>
+        <div class="code-meta"><span class="language"><b></b><span id="language">TypeScript</span></span><span class="meta-sep"></span><span id="line-count"></span><span id="code-size" class="code-size"></span></div>
+      </section>
+      <div class="splitter" data-split="right" role="separator" aria-label="调整 Prompt 组装面板宽度" aria-orientation="vertical" tabindex="0"></div>
+      <section class="panel composer" aria-labelledby="composer-title">
+        <div class="panel-heading"><div class="panel-title"><i data-icon="sliders"></i><h2 id="composer-title">Prompt 组装</h2></div><i class="composer-mark" data-icon="sparkles"></i></div>
+        <div class="compose-scroll">
+          <div class="field"><label for="preset">任务模板</label><div class="select-wrap preset-wrap"><i data-icon="layout"></i><select id="preset"><option value="debug">Bug 深度诊断</option><option value="refactor">代码架构重构</option><option value="script">自动化脚本编写</option><option value="writing">论文 / 文档润色</option><option value="diagnose">仿真/运行日志报错归因</option><option value="chart">实验结果转高清科研图表脚本</option><option value="custom">自定义任务</option></select><i data-icon="chevron-down"></i></div></div>
+          <div class="field"><label for="instructions">任务指令</label><textarea id="instructions" rows="3" spellcheck="false" placeholder="描述任务目标、约束与期望的输出…"></textarea></div>
+          <div class="field"><span class="field-label" id="format-label">输出格式</span><div class="formats" role="group" aria-labelledby="format-label"><button id="format-md" type="button" class="chosen" aria-pressed="true"><i data-icon="markdown"></i>Markdown</button><button id="format-xml" type="button" aria-pressed="false"><i data-icon="code"></i>XML</button></div></div>
+          <div class="output-options" role="group" aria-label="输出处理">
+            <div class="option-row" title="精简受支持源码中的多余空行与独立注释"><label for="compress"><i data-icon="zap"></i>压缩省 Token</label><small id="compress-info"></small><button type="button" id="compress" class="switch" role="switch" aria-checked="false" aria-label="压缩省 Token"><span></span></button></div>
+            <div class="option-row" title="超过 50 行的 CSV / TSV 保留表头与首尾各 15 行数据。超过 100 行的 LOG / TXT 保留首尾各 20 行和错误、警告附近的上下文。"><label for="sample"><i data-icon="filter"></i>智能采样大文件</label><small id="sample-info"></small><button type="button" id="sample" class="switch" role="switch" aria-checked="true" aria-label="智能采样大文件"><span></span></button></div>
+            <div class="option-row" title="在输出中替换常见密钥、令牌、邮箱和本机用户路径"><label for="sanitize"><i data-icon="shield"></i>隐私自动脱敏</label><small id="sanitize-info"></small><button type="button" id="sanitize" class="switch" role="switch" aria-checked="true" aria-label="隐私自动脱敏"><span></span></button></div>
+          </div>
+        </div>
+        <div class="composer-footer">
+          <section class="budget" aria-labelledby="budget-title"><div class="budget-top"><div id="budget-title"><i data-icon="gauge"></i>Token 预算</div><div class="select-wrap mini"><select id="capacity" aria-label="上下文窗口"><option value="32000">32K</option><option value="128000">128K</option><option value="200000">200K</option></select><i data-icon="chevron-down"></i></div></div><div class="budget-figures"><span id="token-num">0</span><span>tokens</span><span id="percentage">0%</span></div><div id="meter" class="meter" role="progressbar" aria-label="上下文占用"></div><div class="budget-detail"><span id="selection-count"></span><span id="char-count"></span></div><div class="over-budget" id="over-budget" hidden>已超出窗口预算</div></section>
+          <div class="output-actions"><button type="button" id="copy" class="copy-button"><i data-icon="copy"></i>复制 Prompt<kbd id="shortcut-hint">Ctrl ↵</kbd></button><button type="button" id="export" class="export-button"><i data-icon="download"></i><span id="export-label">导出 .md</span></button></div>
+        </div>
+      </section>
+    </div>
+    <footer class="statusbar"><span class="status-ready"><span class="live-dot"></span><span id="status">工作区就绪</span></span><span class="status-divider"></span><span class="status-files" id="workspace-files"></span><span class="privacy"><i data-icon="shield"></i>文件仅在此设备处理</span></footer>
+  </main>
+  <div class="drop-overlay" id="drop-overlay" hidden><div><i data-icon="folder-plus"></i><strong>松开以打开项目</strong><span>文件将在浏览器中本地读取</span></div></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="shortcuts" aria-labelledby="shortcuts-title"><div class="dialog-head"><h2 id="shortcuts-title">键盘快捷键</h2><button class="icon-button" type="button" id="close-keys" aria-label="关闭"><i data-icon="x"></i></button></div><dl><div><dt>复制 Prompt</dt><dd id="copy-keys">Ctrl + Enter</dd></div><div><dt>搜索文件</dt><dd>/</dd></div><div><dt>查看快捷键</dt><dd>?</dd></div><div><dt>退出展开预览 / 关闭对话框</dt><dd>Esc</dd></div></dl></dialog>
+</body>
+</html>
